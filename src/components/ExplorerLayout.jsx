@@ -18,7 +18,11 @@ const ExplorerLayout = ({
   currentPath,
   recentSearches,
   onSearchSelect,
-  onPreviewFile
+  onPreviewFile,
+  sortBy,
+  setSortBy,
+  sortOrder,
+  setSortOrder
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -53,6 +57,10 @@ const ExplorerLayout = ({
           recentSearches={recentSearches}
           onSearchSelect={onSearchSelect}
           onMenuToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
         />
         <div className="content-scroll">
           <FileGrid 

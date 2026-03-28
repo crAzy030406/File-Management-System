@@ -15,6 +15,19 @@ const getFileCategory = (filename) => {
   return 'unknown';
 };
 
+const formatSize = (bytes) => {
+  if (!bytes) return '';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+};
+
+const formatDate = (timestamp) => {
+  if (!timestamp) return '';
+  return new Date(timestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
 const FileIcon = ({ category }) => {
   switch (category) {
     case 'text': return <FileText size={24} />;
@@ -85,8 +98,14 @@ const FileGrid = ({ files, viewMode, onPreviewFile }) => {
               <div className="file-name" title={fileObj.name}>{fileObj.name}</div>
               <div className="file-meta">
                 <span className="file-type-badge">{getFileCategory(fileObj.name)}</span>
-                {score !== undefined && (
+                {score > 0 && (
                   <span className="score-badge" title="Relevance Score">★ {score}</span>
+                )}
+                {fileObj.size > 0 && (
+                  <span className="meta-badge" title="File Size">{formatSize(fileObj.size)}</span>
+                )}
+                {fileObj.lastModified && (
+                  <span className="meta-badge" title="Date Modified">{formatDate(fileObj.lastModified)}</span>
                 )}
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import HeroScreen from './components/HeroScreen';
 import ExplorerLayout from './components/ExplorerLayout';
 import './App.css';
@@ -13,6 +13,8 @@ function App() {
   const [recentSearches, setRecentSearches] = useState([]);
   const [viewMode, setViewMode] = useState('grid');
   const [currentPath, setCurrentPath] = useState('');
+  const [sortBy, setSortBy] = useState('name');
+  const [sortOrder, setSortOrder] = useState('asc');
 
   // Apply theme
   useEffect(() => {
@@ -121,51 +123,81 @@ function App() {
   const getResults = useCallback(() => {
     const allFiles = Object.values(fileMap);
     
-    // If no query, show all files across the filesystem (up to a limit or folder-based)
-    // For simplicity, returning all loaded files in FileGrid, or limit to top level.
-    if (!query.trim()) return allFiles.map(f => ({ file: f }));
+    let filteredResults = [];
 
-    const words = tokenize(query);
-    if (!words.length) return allFiles.map(f => ({ file: f }));
+    // If no query, show all files across the filesystem
+    if (!query.trim()) {
+      filteredResults = allFiles.map(f => ({ file: f, score: 0 }));
+    } else {
+      const words = tokenize(query);
+      if (!words.length) {
+        filteredResults = allFiles.map(f => ({ file: f, score: 0 }));
+      } else {
+        const results = {};
 
-    const results = {};
+        // 1. Check indexed words
+        words.forEach(word => {
+          // Partial word matches in index keys or exact
+          Object.keys(index).forEach(indexKey => {
+            if (indexKey.includes(word)) {
+               Object.entries(index[indexKey]).forEach(([fileName, count]) => {
+                 results[fileName] = (results[fileName] || 0) + count;
+               });
+            }
+          });
+        });
 
-    // 1. Check indexed words
-    words.forEach(word => {
-      // Partial word matches in index keys or exact
-      Object.keys(index).forEach(indexKey => {
-        if (indexKey.includes(word)) {
-           Object.entries(index[indexKey]).forEach(([fileName, count]) => {
-             results[fileName] = (results[fileName] || 0) + count;
-           });
-        }
-      });
-    });
+        // 2. Add filename & extension matches continuously to results Map
+        allFiles.forEach(f => {
+          let score = results[f.name] || 0;
+          const lowerName = f.name.toLowerCase();
+          
+          // Enhance score if query part is in the file name heavily
+          words.forEach(w => {
+            if (lowerName.includes(w)) {
+               score += 10; // Boost filename match priority over content match 
+            }
+          });
 
-    // 2. Add filename & extension matches continuously to results Map
-    allFiles.forEach(f => {
-      let score = results[f.name] || 0;
-      const lowerName = f.name.toLowerCase();
-      
-      // Enhance score if query part is in the file name heavily
-      words.forEach(w => {
-        if (lowerName.includes(w)) {
-           score += 10; // Boost filename match priority over content match 
-        }
-      });
+          if (score > 0) {
+            results[f.name] = score;
+          }
+        });
 
-      if (score > 0) {
-        results[f.name] = score;
+        filteredResults = Object.entries(results)
+          .map(([fileName, score]) => ({
+            file: fileMap[fileName],
+            score
+          }))
+          .filter(item => item.file); // Only known files
       }
+    }
+
+    // 3. Sort the filtered array
+    return filteredResults.sort((a, b) => {
+      let comparison = 0;
+      
+      if (sortBy === 'name') {
+        comparison = a.file.name.localeCompare(b.file.name, undefined, { numeric: true, sensitivity: 'base' });
+      } else if (sortBy === 'size') {
+        const sizeA = a.file.size || 0;
+        const sizeB = b.file.size || 0;
+        comparison = sizeA - sizeB;
+      } else if (sortBy === 'date') {
+        const dateA = a.file.lastModified || 0;
+        const dateB = b.file.lastModified || 0;
+        comparison = dateA - dateB;
+      }
+
+      // If selected criteria is tied, or if they are both 0, sort by search score fallback
+      if (comparison === 0) {
+          comparison = (b.score || 0) - (a.score || 0);
+      }
+
+      return sortOrder === 'asc' ? comparison : -comparison;
     });
 
-    return Object.entries(results)
-      .sort((a, b) => b[1] - a[1]) // Sort descending by score
-      .map(([fileName, score]) => ({
-        file: fileMap[fileName],
-        score
-      })).filter(item => item.file); // Only known files
-  }, [query, index, fileMap]);
+  }, [query, index, fileMap, sortBy, sortOrder]);
 
   if (!fileSystemRoot) {
     return <HeroScreen onFolderSelect={handleSelectFolder} />;
@@ -189,6 +221,10 @@ function App() {
       recentSearches={recentSearches}
       onSearchSelect={handleSearchSelect}
       onPreviewFile={handlePreviewFile}
+      sortBy={sortBy}
+      setSortBy={setSortBy}
+      sortOrder={sortOrder}
+      setSortOrder={setSortOrder}
     />
   );
 }

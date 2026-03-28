@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, X, LayoutGrid, List, Moon, Sun, Clock, Menu } from 'lucide-react';
+import { Search, X, LayoutGrid, List, Moon, Sun, Clock, Menu, ArrowUp, ArrowDown } from 'lucide-react';
 import './SearchBar.css';
 
 const SearchBar = ({ 
@@ -12,7 +12,11 @@ const SearchBar = ({
   currentPath,
   recentSearches,
   onSearchSelect,
-  onMenuToggle
+  onMenuToggle,
+  sortBy,
+  setSortBy,
+  sortOrder,
+  setSortOrder
 }) => {
   const [showRecent, setShowRecent] = useState(false);
 
@@ -43,7 +47,6 @@ const SearchBar = ({
           </button>
         )}
 
-        {/* Recent Searches Dropdown */}
         {showRecent && recentSearches.length > 0 && !query && (
           <div className="recent-dropdown glass-panel drop-anim">
             <div className="dropdown-header">Recent Searches</div>
@@ -59,6 +62,28 @@ const SearchBar = ({
             ))}
           </div>
         )}
+      </div>
+
+      <div className="sort-controls">
+        <select 
+          className="sort-select glass-panel pop-anim" 
+          value={sortBy} 
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort By"
+          title="Sort By"
+        >
+          <option value="name">Name</option>
+          <option value="size">Size</option>
+          <option value="date">Date Modified</option>
+        </select>
+        <button 
+          className="control-btn sort-order-btn pop-anim" 
+          onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+          aria-label="Toggle Sort Order"
+          title={sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+        >
+          {sortOrder === 'asc' ? <ArrowUp size={20} /> : <ArrowDown size={20} />}
+        </button>
       </div>
 
       <div className="top-controls">

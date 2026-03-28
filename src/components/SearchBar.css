@@ -131,6 +131,47 @@
   background: var(--bg-color);
 }
 
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 24px;
+}
+
+.sort-select {
+  background: var(--input-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-color);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.sort-select:hover, .sort-select:focus {
+  border-color: var(--tint-color);
+  background: var(--bg-color);
+}
+
+.sort-order-btn {
+  border: 1px solid transparent;
+}
+
+.sort-order-btn:hover {
+  border-color: var(--glass-border);
+}
+
+.pop-anim {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, border-color 0.2s;
+}
+
+.pop-anim:active {
+  transform: scale(0.95);
+}
+
 .top-controls {
   display: flex;
   align-items: center;
@@ -189,6 +230,17 @@
   
   .path-indicator {
     display: none;
+  }
+
+  .sort-controls {
+    margin-left: 12px;
+    gap: 4px;
+  }
+
+  .sort-select {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+    max-width: 100px;
   }
   
   .top-controls {
